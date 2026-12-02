@@ -358,3 +358,71 @@ dart run bin/cli.dart wikipedia "Dart_(programming_language)"
 
 dart run bin/cli.dart wikipedia
 
+### Crear el paquete command_runner
+
+dart create -t package command_runner
+
+### Implementar la clase command_runner
+
+/// Support for doing something awesome.
+///
+/// More dartdocs go here.
+library;
+
+export 'src/command_runner_base.dart';
+
+// TODO: Export any libraries intended for clients of this package.
+
+------------------------------------------------------------------------------
+
+class CommandRunner {
+  Future<void> run(List<String> input) async {
+    print('CommandRunner received arguments: $input');
+  }
+}
+
+------------------------------------------------------------------------------
+
+import 'package:command_runner/command_runner.dart';
+
+void main(List<String> arguments) async {
+  var runner = CommandRunner();
+  await runner.run(arguments);
+}
+
+
+### Añadir command_runner como dependencia
+
+name: cli
+publish_to: none
+description: A sample command-line application.
+version: 1.0.0
+# repository: https://github.com/my_org/my_repo
+
+environment:
+  sdk: ^3.13.3
+
+# Add regular dependencies here.
+dependencies:
+  path: ^1.9.0
+  http: ^1.4.0
+  command_runner:
+    path: ../command_runner
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6
+
+### Importar y usar el paquete command_runner
+
+import 'package:command_runner/command_runner.dart';
+
+void main(List<String> arguments) async {
+
+  var runner = CommandRunner();
+  await runner.run(arguments);
+}
+
+### Ejecutar la aplicación
+
+dart run bin/cli.dart wikipedia Computer_programming
