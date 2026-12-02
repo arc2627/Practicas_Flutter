@@ -58,7 +58,7 @@ dart run
 
 
 
-Añadir función de mostrar versión
+### Añadir función de mostrar versión
 
 
 
@@ -86,7 +86,7 @@ dart .\\bin\\cli.dart version
 
 
 
-Añadir función printUsage
+### Añadir función printUsage
 
 
 
@@ -102,7 +102,7 @@ void printUsage(){
 
 
 
-Añadir comando help
+### Añadir comando help
 
 
 
@@ -134,7 +134,7 @@ dart bin/cli.dart help
 
 
 
-Integrar comando search en main
+### Integrar comando search en main
 
 
 
@@ -166,7 +166,7 @@ dart bin/cli.dart search
 
 
 
-Definir función searchWikipedia
+### Definir función searchWikipedia
 
 
 
@@ -178,7 +178,7 @@ void searchWikipedia(List<String>? arguments){
 
 
 
-Llamar a searchWikipedia desde main
+### Llamar a searchWikipedia desde main
 
 
 
@@ -215,6 +215,88 @@ dart bin/cli.dart search
 
 
 
+
+### Manejar los argumentos para montar el título del artículo
+
+
+
+import 'dart:io';
+
+
+
+void searchWikipedia(List<String>? arguments) {
+
+&#x20; final String articleTitle;
+
+
+
+&#x20; // If the user didn't pass in arguments, request an article title.
+
+&#x20; if (arguments == null || arguments.isEmpty) {
+
+&#x20;   print('Please provide an article title.');
+
+&#x20;   // Await input and provide a default empty string if the input is null.
+
+&#x20;   articleTitle = stdin.readLineSync() ?? '';
+
+&#x20; } else {
+
+&#x20;   // Otherwise, join the arguments into a single string.
+
+&#x20;   articleTitle = arguments.join(' ');
+
+&#x20; }
+
+
+
+&#x20; print('Current article title: $articleTitle');
+
+}
+
+
+
+### Terminar de implementar searchWikipedia
+
+
+
+void searchWikipedia(List<String>? arguments) {
+
+&#x20; final String articleTitle;
+
+
+
+&#x20; // If the user didn't pass in arguments, request an article title.
+
+&#x20; if (arguments == null || arguments.isEmpty) {
+
+&#x20;   print('Please provide an article title.');
+
+&#x20;   // Await input and provide a default empty string if the input is null.
+
+&#x20;   articleTitle = stdin.readLineSync() ?? '';
+
+&#x20; } else {
+
+&#x20;   // Otherwise, join the arguments into a single string.
+
+&#x20;   articleTitle = arguments.join(' ');
+
+
+
+&#x20;   print('Looking up articles about "$articleTitle". Please wait.');
+
+&#x20;   print('Here ya go!');
+
+&#x20;   print('(Pretend this is an article about "$articleTitle")');
+
+&#x20; }
+
+
+
+dart bin/cli.dart search Dart Programming
+
+dart bin/cli.dart search
 
 
 
