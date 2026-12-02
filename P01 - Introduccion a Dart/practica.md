@@ -522,4 +522,215 @@ void main() {
 }
 
 
+### Definir la clase abstracta CliElement y actualizar Option
+
+abstract class CliElement {
+  String get name;
+  String? get help;
+  Object? get defaultValue;
+  String? get valueHelp;
+  String get usage;
+}
+
+class Option extends CliElement{
+  Option(this.name, 
+  {required this.type,
+  this.help,
+  this.abbr,
+  this.defaultValue,
+  this.valueHelp,
+  });
+
+  @override
+  final String name;
+  final OptionType type;
+  
+  @override
+  final String? help;
+  final String? abbr;
+ 
+  @override
+  final Object? defaultValue;
+  
+  @override
+  final String? valueHelp;
+
+  @override
+  String get usage {
+    if(abbr != null){
+      return '-$abbr,--$name: $help';
+    }
+
+    return '--$name: $help';
+  }
+}
+
+### Definir la clase abstracta Command
+
+import 'dart:async';
+import 'dart:collection';
+import 'command_runner_base.dart';
+
+abstract class Command extends CliElement {
+  
+  @override
+  String get name;
+  
+  String get description;
+
+  bool get requiresArgument => false;
+
+  late CommandRunner runner;
+
+  @override
+  String? help;
+
+  @override
+  String? defaultValue;
+
+  @override
+  String? valueHelp;
+
+  final List<Option> _options = [];
+
+  UnmodifiableSetView<Option> get options => UnmodifiableSetView(_options.toSet());
+
+  void addFlag(
+    String name, {
+      String? help,
+      String? abbr,
+      String? valueHelp,
+    }) {
+      _options.add(
+        Option(
+          name,
+          help: help,
+          abbr: abbr,
+          defaultValue: false,
+          valueHelp: valueHelp,
+          type: OptionType.flag
+        ),
+      );
+    }
+
+      void addOption(
+    String name, {
+    String? help,
+    String? abbr,
+    String? defaultValue,
+    String? valueHelp,
+  }) {
+    _options.add(
+      Option(
+        name,
+        help: help,
+        abbr: abbr,
+        defaultValue: defaultValue,
+        valueHelp: valueHelp,
+        type: OptionType.option,
+      ),
+    );
+  }
+
+  FutureOr<Object?> run(ArgResults args);
+
+  @override
+  String get usage {
+    return '$name: $description';
+  }
+}
+
+### Actualizar la clase CommandRunner
+
+import 'dart:collection';
+import 'dart:io';
+import 'arguments.dart';
+
+class CommandRunner {
+  final Map<String, Command> _commands = <String, Command>{};
+
+  UnmodifiableSetView<Command> get commands =>
+      UnmodifiableSetView<Command>(<Command>{..._commands.values});
+
+  Future<void> run(List<String> input) async {
+    final ArgResults results = parse(input);
+    if (results.command != null) {
+      Object? output = await results.command!.run(results);
+      print(output.toString());
+    }
+  }
+
+  void addCommand(Command command) {
+    _commands[command.name] = command;
+    command.runner = this;
+  }
+
+  ArgResults parse(List<String> input) {
+    var results = ArgResults();
+    results.command = _commands[input.first];
+    return results;
+  }
+
+  String get usage {
+    final exeFile = Platform.script.path.split('/').last;
+    return 'Usage: dart bin/$exeFile <command> [commandArg?] [...options?]';
+  }
+}
+
+
+### Crear clase HelpCommand
+
+import 'dart:async';
+import 'arguments.dart';
+
+class HelpCommand extends Command {
+  HelpCommand() {
+    addFlag(
+      'verbose',
+      abbr: 'v',
+      help: 'When true, prints each command and its options.',
+    );
+    addOption(
+      'command',
+      abbr: 'c',
+      help: 'Prints verbose usage for the specified command.',
+    );
+  }
+
+  @override
+  String get name => 'help';
+
+  @override
+  String get description => 'Prints usage information to the command line.';
+
+  @override
+  String? get help => 'Prints this usage information';
+
+  @override
+  FutureOr<Object?> run(ArgResults args) async {
+    var usage = runner.usage;
+    for (var command in runner.commands) {
+      usage += '\n ${command.usage}';
+    }
+
+    return usage;
+  }
+}
+
+
+### Actualizar cli.dart para usar CommandRunner
+
+import 'package:command_runner/command_runner.dart';
+
+const version = '0.0.1';
+void main(List<String> arguments) {
+  var commandRunner = CommandRunner()..addCommand(HelpCommand());
+  commandRunner.run(arguments); 
+}
+
+### Ejecutar la aplicación
+
+dart run bin/cli.dart help
+
+
 
