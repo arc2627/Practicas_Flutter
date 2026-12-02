@@ -230,19 +230,13 @@ void searchWikipedia(List<String>? arguments) {
 
 
 
-&#x20; // If the user didn't pass in arguments, request an article title.
-
 &#x20; if (arguments == null || arguments.isEmpty) {
 
 &#x20;   print('Please provide an article title.');
 
-&#x20;   // Await input and provide a default empty string if the input is null.
-
 &#x20;   articleTitle = stdin.readLineSync() ?? '';
 
 &#x20; } else {
-
-&#x20;   // Otherwise, join the arguments into a single string.
 
 &#x20;   articleTitle = arguments.join(' ');
 
@@ -266,19 +260,15 @@ void searchWikipedia(List<String>? arguments) {
 
 
 
-&#x20; // If the user didn't pass in arguments, request an article title.
-
 &#x20; if (arguments == null || arguments.isEmpty) {
 
 &#x20;   print('Please provide an article title.');
-
-&#x20;   // Await input and provide a default empty string if the input is null.
 
 &#x20;   articleTitle = stdin.readLineSync() ?? '';
 
 &#x20; } else {
 
-&#x20;   // Otherwise, join the arguments into a single string.
+
 
 &#x20;   articleTitle = arguments.join(' ');
 
@@ -299,4 +289,72 @@ dart bin/cli.dart search Dart Programming
 dart bin/cli.dart search
 
 
+### Añadir la dependencia http
+
+Añado http: ^1.4.0 a las dependencias
+
+### Importar el paquete http
+
+import 'package:http/http.dart' as http;
+
+### Implementar getWikipediaArticle
+
+Future<String> getWikipediaArticle(String articleTitle) async {
+  final url = Uri.https(
+    'en.wikipedia.org',
+    'api/rest_v1/page/summary/$articleTitle'
+  );
+
+  final response = await http.get(url);
+
+  if(response.statusCode == 200){
+    return response.body;
+  }
+
+  return 'Error: Failed to fetch article "$articleTitle", Status code: ${response.statusCode}';
+}
+
+### Integrar la llamada de la API en searchWikipedia
+
+void searchWikipedia(List<String>? arguments) async {
+  final String articleTitle;
+
+  if (arguments == null || arguments.isEmpty) {
+    print('Please provide an article title.');
+    final inputFromStdin = stdin.readLineSync();
+    if(inputFromStdin == null || inputFromStdin.isEmpty){
+      print('No article titles provided. Exiting.');
+      return;
+    }
+    articleTitle = inputFromStdin;
+  } else {
+    articleTitle = arguments.join(' ');
+
+    print('Looking up articles about "$articleTitle". Please wait.');
+
+    var articleContent = await getWikipediaArticle(articleTitle);
+    print(articleContent);
+  }
+}
+
+### Actualizar la llamada a searchWikipedia 
+
+void main(List<String> arguments) {
+  if(arguments.isEmpty || arguments.first == 'help'){
+    printUsage();
+  } else if (arguments.first == 'version'){
+    print('Dartpedia CLI version $version');
+  } else if (arguments.first == 'wikipedia'){
+   final inputArgs = arguments.length > 1 ? arguments.sublist(1) : null;
+   searchWikipedia(inputArgs);
+  } else {
+    printUsage();
+  }
+}
+
+### Ejecutar la aplicación
+
+dart run bin/cli.dart wikipedia "Dart_(programming_language)"
+
+dart run bin/cli.dart wikipedia
 
